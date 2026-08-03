@@ -13,20 +13,20 @@
 <br />
 <div align="center">
   <a href="https://github.com/brood-works/displayduck-pack-example">
-    <img src="logo.png" alt="Logo" width="80" height="80">
+    <img src="img/logo.png" alt="Logo" width="80" height="80">
   </a>
 
-  <h3 align="center">DisplayDuck Example Widget</h3>
+  <h3 align="center">DisplayDuck Simple Metrics</h3>
 
   <p align="center">
-    Example widget for developers to fork and customize.
+    Display CPU, memory, and GPU usage.
   </p>
 </div>
 
 ---
 
 ## About
-This is a passive, single-view example widget for developers to study or fork for custom widgets and packs in DisplayDuck. It shows a live signal that switches between `true` and `false` every two seconds, displays widget configuration values, and demonstrates a local image asset and responsive styling.
+DisplayDuck Simple Metrics provides CPU, memory, and GPU widgets. Each widget displays a live usage gauge, with optional values and a configurable update interval.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -48,13 +48,10 @@ Use `npm run development` while editing to rebuild the pack automatically.
 ## Configurable options
 | Setting | Type | Configurable Values | Default Value |
 |---|---|---|---|
-| Example Boolean | `boolean` | `true`<br />`false` | `false` |
-| Example Color Picker | `color-picker` | `color` | `#ffffff` |
-| Example Number | `number` | any `number` | `0` |
-| Example Select | `select` | `option1`<br />`option2`<br />`option3` | `option1` |
-| Example Widget Select | `widget` | installed widget names | — |
+| Show value | `boolean` | `true`<br />`false` | `true` |
+| Update interval | `number` | seconds | `1` |
 
-The widget also displays the built-in `Allow event access` and `Allow focus grab` settings.
+The widget is available on all platforms. CPU, memory, and GPU values depend on the metrics supported by the host system.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

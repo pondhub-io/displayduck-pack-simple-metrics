@@ -1,0 +1,12 @@
+<div class="d-flex gauge-container">
+  <div class="gauge" data-metric-gauge></div>
+  <div class="textblock-wrapper {{ showValue() ? 'show-value' : '' }}">
+    <div class="metric-content">
+      <i class="metric-icon {{ iconClass() }}"></i>
+      {{#if showValue()}}
+        <div class="metric-primary">{{ primaryValue() }}</div>
+        <div class="metric-secondary">{{ secondaryValue() }}</div>
+      {{/if}}
+    </div>
+  </div>
+</div>
