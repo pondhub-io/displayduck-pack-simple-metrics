@@ -30,6 +30,24 @@
       min-height: 100%;
       overflow: visible !important;
     }
+
+    .gauge-svg {
+      transform: rotate(-90deg);
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.2);
+      stroke-width: 8;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: var(--color-primary, #fff);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease;
+    }
   }
 
   .textblock-wrapper {

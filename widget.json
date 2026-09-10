@@ -3,7 +3,7 @@
   "name": "Simple Metrics",
   "description": "Display CPU, memory, and GPU usage.",
   "assets": ["img"],
-  "version": "1.0.2",
+  "version": "1.1.0",
   "widgets": [
     {
       "category": "metric",

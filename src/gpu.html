@@ -1,5 +1,12 @@
 <div class="d-flex gauge-container">
-  <div class="gauge" data-metric-gauge></div>
+  <div class="gauge">
+    <svg viewBox="0 0 100 100" class="gauge-svg">
+      <circle class="gauge-track" cx="50" cy="50" r="45"></circle>
+      <circle class="gauge-fill" cx="50" cy="50" r="45"
+        stroke-dasharray="282.7433"
+        stroke-dashoffset="{{ gaugeStrokeDashoffset() }}"></circle>
+    </svg>
+  </div>
   <div class="textblock-wrapper {{ showValue() ? 'show-value' : '' }}">
     <div class="metric-content">
       <i class="metric-icon {{ iconClass() }}"></i>

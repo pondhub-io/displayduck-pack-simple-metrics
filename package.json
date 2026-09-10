@@ -8,8 +8,5 @@
     "@displayduck/compiler": "^0.2.3",
     "@tauri-apps/api": "^2.11.1"
   },
-  "main": "./dist/cpu.js",
-  "dependencies": {
-    "justgage": "^2.0.1"
-  }
+  "main": "./dist/cpu.js"
 }
