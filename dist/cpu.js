@@ -1,21 +1,14 @@
-const Q = () => typeof crypto < "u" && typeof crypto.randomUUID == "function" ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-class X {
+const ee = () => typeof crypto < "u" && typeof crypto.randomUUID == "function" ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+class te {
+  pending = /* @__PURE__ */ new Map();
+  subscribers = /* @__PURE__ */ new Map();
   constructor() {
-    this.pending = /* @__PURE__ */ new Map(), this.subscribers = /* @__PURE__ */ new Map(), this.handleMessage = (t) => {
-      const e = t.data;
-      if (!(!e || typeof e != "object")) {
-        if (e.kind === "response") {
-          this.handleResponse(e);
-          return;
-        }
-        e.kind === "push" && this.handlePush(e);
-      }
-    }, self.addEventListener("message", this.handleMessage);
+    self.addEventListener("message", this.handleMessage);
   }
   call(t, e) {
-    const s = Q(), i = { kind: "request", id: s, method: t, params: e };
-    return new Promise((a, l) => {
-      this.pending.set(s, { resolve: a, reject: l }), self.postMessage(i);
+    const s = ee(), n = { kind: "request", id: s, method: t, params: e };
+    return new Promise((c, l) => {
+      this.pending.set(s, { resolve: c, reject: l }), self.postMessage(n);
     });
   }
   emit(t, e) {
@@ -28,6 +21,16 @@ class X {
       s?.delete(e);
     };
   }
+  handleMessage = (t) => {
+    const e = t.data;
+    if (!(!e || typeof e != "object")) {
+      if (e.kind === "response") {
+        this.handleResponse(e);
+        return;
+      }
+      e.kind === "push" && this.handlePush(e);
+    }
+  };
   handleResponse(t) {
     const e = this.pending.get(t.id);
     e && (this.pending.delete(t.id), t.ok ? e.resolve(t.result) : e.reject(new Error(t.error ?? "RPC call failed.")));
@@ -39,102 +42,102 @@ class X {
         s(t.payload);
   }
 }
-let A = null;
-const Y = () => (A || (A = new X()), A), U = /* @__PURE__ */ new Map(), Z = (r) => String(r ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"), ee = (r) => {
-  const t = U.get(r);
+let S = null;
+const se = () => (S || (S = new te()), S), z = /* @__PURE__ */ new Map(), re = (i) => String(i ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"), ie = (i) => {
+  const t = z.get(i);
   if (t)
     return t;
-  const e = r.replace(/\bthis\b/g, "__item"), s = new Function("scope", `with (scope) { return (${e}); }`);
-  return U.set(r, s), s;
-}, S = (r, t) => {
+  const e = i.replace(/\bthis\b/g, "__item"), s = new Function("scope", `with (scope) { return (${e}); }`);
+  return z.set(i, s), s;
+}, A = (i, t) => {
   try {
-    return ee(r)(t);
+    return ie(i)(t);
   } catch {
     return "";
   }
-}, R = (r, t = 0, e) => {
+}, P = (i, t = 0, e) => {
   const s = [];
-  let i = t;
-  for (; i < r.length; ) {
-    const a = r.indexOf("{{", i);
-    if (a === -1)
-      return s.push({ type: "text", value: r.slice(i) }), { nodes: s, index: r.length };
-    a > i && s.push({ type: "text", value: r.slice(i, a) });
-    const l = r.indexOf("}}", a + 2);
+  let n = t;
+  for (; n < i.length; ) {
+    const c = i.indexOf("{{", n);
+    if (c === -1)
+      return s.push({ type: "text", value: i.slice(n) }), { nodes: s, index: i.length };
+    c > n && s.push({ type: "text", value: i.slice(n, c) });
+    const l = i.indexOf("}}", c + 2);
     if (l === -1)
-      return s.push({ type: "text", value: r.slice(a) }), { nodes: s, index: r.length };
-    const u = r.slice(a + 2, l).trim();
-    if (i = l + 2, u === "/if" || u === "/each") {
+      return s.push({ type: "text", value: i.slice(c) }), { nodes: s, index: i.length };
+    const u = i.slice(c + 2, l).trim();
+    if (n = l + 2, u === "/if" || u === "/each") {
       if (e === u)
-        return { nodes: s, index: i };
+        return { nodes: s, index: n };
       s.push({ type: "text", value: `{{${u}}}` });
       continue;
     }
     if (u.startsWith("#if ")) {
-      const h = R(r, i, "/if");
+      const h = P(i, n, "/if");
       s.push({
         type: "if",
         condition: u.slice(4).trim(),
         children: h.nodes
-      }), i = h.index;
+      }), n = h.index;
       continue;
     }
     if (u.startsWith("#each ")) {
-      const h = R(r, i, "/each");
+      const h = P(i, n, "/each");
       s.push({
         type: "each",
         source: u.slice(6).trim(),
         children: h.nodes
-      }), i = h.index;
+      }), n = h.index;
       continue;
     }
     s.push({ type: "expr", value: u });
   }
-  return { nodes: s, index: i };
-}, I = (r, t) => {
+  return { nodes: s, index: n };
+}, I = (i, t) => {
   let e = "";
-  for (const s of r) {
+  for (const s of i) {
     if (s.type === "text") {
       e += s.value;
       continue;
     }
     if (s.type === "expr") {
-      e += Z(S(s.value, t));
+      e += re(A(s.value, t));
       continue;
     }
     if (s.type === "if") {
-      S(s.condition, t) && (e += I(s.children, t));
+      A(s.condition, t) && (e += I(s.children, t));
       continue;
     }
-    const i = S(s.source, t);
-    if (Array.isArray(i))
-      for (const a of i) {
+    const n = A(s.source, t);
+    if (Array.isArray(n))
+      for (const c of n) {
         const l = Object.create(t);
-        l.__item = a, e += I(s.children, l);
+        l.__item = c, e += I(s.children, l);
       }
   }
   return e;
-}, te = (r) => {
-  const t = R(r).nodes;
+}, ne = (i) => {
+  const t = P(i).nodes;
   return (e) => I(t, e);
-}, se = (r) => {
-  if (typeof r != "function")
+}, oe = (i) => {
+  if (typeof i != "function")
     return !1;
-  const t = r;
+  const t = i;
   return t._isSignal === !0 && typeof t.set == "function" && typeof t.subscribe == "function";
-}, v = (r) => {
-  let t = r;
+}, v = (i) => {
+  let t = i;
   const e = /* @__PURE__ */ new Set(), s = (() => t);
-  return s._isSignal = !0, s.set = (i) => {
-    if (!Object.is(t, i)) {
-      t = i;
-      for (const a of e)
-        a(t);
+  return s._isSignal = !0, s.set = (n) => {
+    if (!Object.is(t, n)) {
+      t = n;
+      for (const c of e)
+        c(t);
     }
-  }, s.update = (i) => {
-    s.set(i(t));
-  }, s.subscribe = (i) => (e.add(i), () => e.delete(i)), s;
-}, re = /* @__PURE__ */ new Set([
+  }, s.update = (n) => {
+    s.set(n(t));
+  }, s.subscribe = (n) => (e.add(n), () => e.delete(n)), s;
+}, ae = /* @__PURE__ */ new Set([
   // Worker/message-channel plumbing the RPC layer itself needs.
   "self",
   "postMessage",
@@ -168,6 +171,10 @@ const Y = () => (A || (A = new X()), A), U = /* @__PURE__ */ new Map(), Z = (r) 
   "URLSearchParams",
   "AbortController",
   "AbortSignal",
+  // Pure string -> detached-tree parsing, no network/storage/rendering side
+  // effects (parsed <script> tags are inert) -- safe to keep in a worker.
+  "DOMParser",
+  "XMLSerializer",
   "console",
   "performance",
   "Performance",
@@ -230,27 +237,27 @@ const Y = () => (A || (A = new X()), A), U = /* @__PURE__ */ new Map(), Z = (r) 
   "decodeURIComponent",
   "encodeURI",
   "decodeURI"
-]), ne = () => {
-  const r = self;
-  for (const t of Object.getOwnPropertyNames(r))
-    if (!re.has(t))
+]), ce = () => {
+  const i = self;
+  for (const t of Object.getOwnPropertyNames(i))
+    if (!ae.has(t))
       try {
-        delete r[t];
+        delete i[t];
       } catch {
       }
 };
-ne();
-const ie = (r, t) => {
+ce();
+const le = (i, t) => {
   const e = [];
-  for (const s of Object.keys(r)) {
-    const i = r[s];
-    se(i) && e.push(i.subscribe(() => t()));
+  for (const s of Object.keys(i)) {
+    const n = i[s];
+    oe(n) && e.push(n.subscribe(() => t()));
   }
   return () => {
     for (const s of e)
       s();
   };
-}, oe = (r, t) => new Proxy(
+}, ue = (i, t) => new Proxy(
   { payload: t },
   {
     get(e, s) {
@@ -258,23 +265,23 @@ const ie = (r, t) => {
         return;
       if (s in e)
         return e[s];
-      const i = r[s];
-      return typeof i == "function" ? i.bind(r) : i;
+      const n = i[s];
+      return typeof n == "function" ? n.bind(i) : n;
     },
     has(e, s) {
-      return typeof s != "string" ? !1 : s in e || s in r;
+      return typeof s != "string" ? !1 : s in e || s in i;
     }
   }
-), _ = "{{ASSETS}}", ae = /\{\{pack-install-path\}\}\/([^"')\s]+)/g, N = (r, t) => {
+), D = "{{ASSETS}}", de = /\{\{pack-install-path\}\}\/([^"')\s]+)/g, F = (i, t) => {
   const e = t.trim().replace(/^\.\/+/, "").replace(/^\/+/, "");
-  return !r || !e ? t : `${r.replace(/\/+$/, "")}/${e}`;
-}, D = (r, t) => {
+  return !i || !e ? t : `${i.replace(/\/+$/, "")}/${e}`;
+}, N = (i, t) => {
   if (!t)
-    return r;
-  let e = r;
-  return e.includes(_) && (e = e.replaceAll(_, t)), e.replace(ae, (s, i) => N(t, i));
+    return i;
+  let e = i;
+  return e.includes(D) && (e = e.replaceAll(D, t)), e.replace(de, (s, n) => F(t, n));
 };
-class ce {
+class ge {
   constructor(t, e) {
     this.rpc = t, this.selector = e;
   }
@@ -303,7 +310,20 @@ class ce {
     return this.rpc.call("dom.getRect", { selector: this.selector });
   }
 }
-let le = class {
+let he = class {
+  dom;
+  assets;
+  network;
+  media;
+  audio;
+  metrics;
+  storage;
+  permissions;
+  app;
+  _getConfig;
+  _getPayload;
+  _onRegister;
+  _onResizeRegister;
   get config() {
     return this._getConfig();
   }
@@ -318,113 +338,139 @@ let le = class {
   on(t, e, s) {
     return this._onRegister(t, e, s);
   }
+  /** Pushed by the host's real ResizeObserver on the mount element -- a
+   * worker can't do a synchronous getBoundingClientRect() read cheaply
+   * (every read would be a round-trip), so this is push, not pull. */
+  onResize(t) {
+    return this._onResizeRegister(t);
+  }
   /** Internal: called once by createWidgetClass() right after construction. */
   _attach(t) {
-    this.dom = t.dom, this.assets = t.assets, this.network = t.network, this.media = t.media, this.audio = t.audio, this.metrics = t.metrics, this.permissions = t.permissions, this.app = t.app, this._getConfig = t.getConfig, this._getPayload = t.getPayload, this._onRegister = t.onRegister;
+    this.dom = t.dom, this.assets = t.assets, this.network = t.network, this.media = t.media, this.audio = t.audio, this.metrics = t.metrics, this.storage = t.storage, this.permissions = t.permissions, this.app = t.app, this._getConfig = t.getConfig, this._getPayload = t.getPayload, this._onRegister = t.onRegister, this._onResizeRegister = t.onResizeRegister;
   }
 };
-const ue = (r, t) => {
-  const e = Y();
-  let s = null, i = {}, a = {}, l = "", u = [], h = [], g = !1, y = !1, P = () => {
+const fe = (i, t) => {
+  const e = se();
+  let s = null, n = {}, c = {}, l = "", u = [], h = [], p = !1, y = !1, C = () => {
   };
   const w = /* @__PURE__ */ new Map();
-  let C = null;
-  const L = (n, o, c) => {
-    let p = w.get(n);
-    p || (p = /* @__PURE__ */ new Map(), w.set(n, p));
-    let d = p.get(o);
-    return d || (d = /* @__PURE__ */ new Set(), p.set(o, d), e.emit("on.register", { eventName: n, selector: o })), d.add(c), C ??= e.subscribe("dom-event", (k) => {
-      const f = k, b = w.get(f.eventName)?.get(f.selector);
+  let _ = null;
+  const O = (r, o, a) => {
+    let d = w.get(r);
+    d || (d = /* @__PURE__ */ new Map(), w.set(r, d));
+    let g = d.get(o);
+    return g || (g = /* @__PURE__ */ new Set(), d.set(o, g), e.emit("on.register", { eventName: r, selector: o })), g.add(a), _ ??= e.subscribe("dom-event", (R) => {
+      const f = R, b = w.get(f.eventName)?.get(f.selector);
       if (b)
-        for (const J of [...b])
-          J(f);
+        for (const Z of [...b])
+          Z(f);
     }), () => {
-      d?.delete(c);
+      g?.delete(a);
     };
+  }, M = /* @__PURE__ */ new Set();
+  let T = null;
+  const q = (r) => (M.add(r), T ??= e.subscribe("resize", (o) => {
+    const a = o;
+    for (const d of [...M])
+      d(a);
+  }), () => {
+    M.delete(r);
+  }), H = {
+    fetch: (r) => e.call("network.fetch", { url: r }),
+    fetchAsDataUrl: (r) => e.call("network.fetchAsDataUrl", { url: r }),
+    checkIframeEmbeddable: (r) => e.call("app.checkIframeEmbeddable", { url: r }),
+    request: (r, o) => e.call("network.request", {
+      url: r,
+      method: o?.method ?? "GET",
+      headers: o?.headers,
+      body: o?.body
+    })
   }, $ = {
-    fetch: (n) => e.call("network.fetch", { url: n }),
-    fetchAsDataUrl: (n) => e.call("network.fetchAsDataUrl", { url: n }),
-    checkIframeEmbeddable: (n) => e.call("app.checkIframeEmbeddable", { url: n })
+    get: (r) => e.call("storage.get", { key: r }),
+    set: (r, o) => e.call("storage.set", { key: r, value: o }),
+    remove: (r) => e.call("storage.remove", { key: r })
   }, x = /* @__PURE__ */ new Map();
   let V = null;
   const j = {
-    playHls: (n) => e.call("media.playHls", { url: n }),
+    playHls: (r) => e.call("media.playHls", { url: r }),
     stop: () => e.call("media.stop"),
-    setVolume: (n) => e.call("media.setVolume", { volume: n }),
-    setMuted: (n) => e.call("media.setMuted", { muted: n }),
-    on: (n, o) => {
-      let c = x.get(n);
-      return c || (c = /* @__PURE__ */ new Set(), x.set(n, c)), c.add(o), V ??= e.subscribe("media-event", (p) => {
-        const { eventName: d, detail: k } = p, f = x.get(d);
+    setVolume: (r) => e.call("media.setVolume", { volume: r }),
+    setMuted: (r) => e.call("media.setMuted", { muted: r }),
+    on: (r, o) => {
+      let a = x.get(r);
+      return a || (a = /* @__PURE__ */ new Set(), x.set(r, a)), a.add(o), V ??= e.subscribe("media-event", (d) => {
+        const { eventName: g, detail: R } = d, f = x.get(g);
         if (f)
           for (const b of [...f])
-            b(k);
+            b(R);
       }), () => {
-        c?.delete(o);
+        a?.delete(o);
       };
     }
-  }, O = {
-    listDevices: (n) => e.call("audio.listDevices", { vendor: n }),
-    setVolume: (n, o, c) => e.call("audio.setVolume", { vendor: n, deviceId: o, volumePercent: c }),
-    setMuted: (n, o, c) => e.call("audio.setMuted", { vendor: n, deviceId: o, muted: c })
+  }, B = {
+    listDevices: (r) => e.call("audio.listDevices", { vendor: r }),
+    setVolume: (r, o, a) => e.call("audio.setVolume", { vendor: r, deviceId: o, volumePercent: a }),
+    setMuted: (r, o, a) => e.call("audio.setMuted", { vendor: r, deviceId: o, muted: a })
   };
-  let T = null, m = null;
-  const q = {
-    subscribe: (n, o) => (m = o, T ??= e.subscribe("metrics-update", (c) => {
-      m?.(c);
-    }), e.call("metrics.subscribe", { intervalMs: n }), () => {
+  let U = null, m = null;
+  const G = {
+    subscribe: (r, o) => (m = o, U ??= e.subscribe("metrics-update", (a) => {
+      m?.(a);
+    }), e.call("metrics.subscribe", { intervalMs: r }), () => {
       m = null, e.call("metrics.unsubscribe").catch(() => {
       });
     })
-  }, B = {
-    has: (n) => u.includes(n),
+  }, K = {
+    has: (r) => u.includes(r),
     get requested() {
       return h;
     }
-  }, H = {
-    setLoading: (n) => e.emit("app.setLoading", { loading: n }),
+  }, J = {
+    setLoading: (r) => e.emit("app.setLoading", { loading: r }),
     focusView: () => e.call("app.focusView"),
-    setRequireFocus: (n) => e.call("app.setRequireFocus", { required: n }),
+    setRequireFocus: (r) => e.call("app.setRequireFocus", { required: r }),
     isViewFocused: () => e.call("app.isViewFocused"),
-    switchView: (n) => e.call("app.switchView", { viewNumber: n })
-  }, z = {
-    query: (n) => new ce(e, n)
-  }, G = {
-    resolve: (n) => N(l, n)
-  }, M = () => {
-    if (g = !1, !s || y)
+    switchView: (r) => e.call("app.switchView", { viewNumber: r })
+  }, X = {
+    query: (r) => new ge(e, r)
+  }, Q = {
+    resolve: (r) => F(l, r)
+  }, k = () => {
+    if (p = !1, !s || y)
       return;
-    const n = oe(s, i), o = D(t.template, l), c = D(t.styles, l), d = te(o)(n);
-    e.emit("render", { html: d, styles: c }), s.afterRender?.();
-  }, K = () => {
-    g || y || (g = !0, queueMicrotask(() => {
-      !y && g && M();
+    const r = ue(s, n), o = N(t.template, l), a = N(t.styles, l), g = ne(o)(r);
+    e.emit("render", { html: g, styles: a }), s.afterRender?.();
+  }, Y = () => {
+    p || y || (p = !0, queueMicrotask(() => {
+      !y && p && k();
     }));
   };
-  e.subscribe("init", (n) => {
-    const o = n;
-    i = o.payload ?? {}, a = o.config ?? {}, l = o.assetsBaseUrl ?? "", u = o.grantedPermissions ?? [], h = o.requestedPermissions ?? [], s = new r(), s._attach({
-      dom: z,
-      assets: G,
-      network: $,
+  e.subscribe("init", (r) => {
+    const o = r;
+    n = o.payload ?? {}, c = o.config ?? {}, l = o.assetsBaseUrl ?? "", u = o.grantedPermissions ?? [], h = o.requestedPermissions ?? [], s = new i(), s._attach({
+      dom: X,
+      assets: Q,
+      network: H,
       media: j,
-      audio: O,
-      metrics: q,
-      permissions: B,
-      app: H,
-      getConfig: () => a,
-      getPayload: () => i,
-      onRegister: L
-    }), P = ie(s, K), s.onInit?.(), M();
-  }), e.subscribe("payload-update", (n) => {
-    const o = n;
-    i = o.payload ?? {}, a = o.config ?? {}, s?.onUpdate?.(i), M();
+      audio: B,
+      metrics: G,
+      storage: $,
+      permissions: K,
+      app: J,
+      getConfig: () => c,
+      getPayload: () => n,
+      onRegister: O,
+      onResizeRegister: q
+    }), C = le(s, Y), s.onInit?.(), k();
+  }), e.subscribe("payload-update", (r) => {
+    const o = r;
+    n = o.payload ?? {}, c = o.config ?? {}, s?.onUpdate?.(n), k();
   }), e.subscribe("destroy", () => {
-    y = !0, g = !1, P(), C?.(), V?.(), T?.(), m && (m = null, e.call("metrics.unsubscribe").catch(() => {
+    y = !0, p = !1, C(), _?.(), T?.(), V?.(), U?.(), m && (m = null, e.call("metrics.unsubscribe").catch(() => {
     })), s?.onDestroy?.();
   }), e.emit("ready");
-}, F = (r, t, e) => Math.max(t, Math.min(e, r)), E = (r) => `${Math.round(F(r, 0, 100))}%`, de = 2 * Math.PI * 45;
-let he = class extends le {
+}, L = (i, t, e) => Math.max(t, Math.min(e, i)), E = (i) => `${Math.round(L(i, 0, 100))}%`, pe = 2 * Math.PI * 45;
+let me = class extends he {
   constructor() {
     super(...arguments), this.gaugeMax = v(100), this.gaugeValue = v(0), this.primaryValue = v("--"), this.secondaryValue = v(""), this.unsubscribeMetrics = null, this.previousInterval = 0;
   }
@@ -446,8 +492,8 @@ let he = class extends le {
     return this.config.showValue !== !1;
   }
   gaugeStrokeDashoffset() {
-    const t = this.gaugeMax(), e = t > 0 ? F(this.gaugeValue() / t * 100, 0, 100) : 0;
-    return de * (1 - e / 100);
+    const t = this.gaugeMax(), e = t > 0 ? L(this.gaugeValue() / t * 100, 0, 100) : 0;
+    return pe * (1 - e / 100);
   }
   iconClass() {
     switch (this.readMetricType()) {
@@ -494,7 +540,7 @@ let he = class extends le {
     return e >= 1024 * 1024 ? `${(e / (1024 * 1024)).toFixed(2)} TB` : e >= 1024 ? `${(e / 1024).toFixed(1)} GB` : `${e.toFixed(0)} MB`;
   }
 };
-const pe = `<div class="d-flex gauge-container">
+const ye = `<div class="d-flex gauge-container">
   <div class="gauge">
     <svg viewBox="0 0 100 100" class="gauge-svg">
       <circle class="gauge-track" cx="50" cy="50" r="45"></circle>
@@ -513,9 +559,9 @@ const pe = `<div class="d-flex gauge-container">
     </div>
   </div>
 </div>
-`, fe = ".gauge-container{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;color:var(--color-primary, #fff);container-type:size;font-size:calc((var(--host-width) + var(--host-height)) / 15)}.gauge-container .gauge{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}.gauge-container .gauge svg{display:block;width:100%!important;height:100%!important;min-width:100%;min-height:100%;overflow:visible!important}.gauge-container .gauge .gauge-svg{transform:rotate(-90deg)}.gauge-container .gauge .gauge-track{fill:none;stroke:#fff3;stroke-width:8}.gauge-container .gauge .gauge-fill{fill:none;stroke:var(--color-primary, #fff);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .5s ease}.gauge-container .textblock-wrapper{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none}.gauge-container .textblock-wrapper .metric-content{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.15em;max-width:90%;font-size:1em;text-align:center;opacity:0}.gauge-container .textblock-wrapper.show-value .metric-content{opacity:1}.gauge-container .metric-icon{font-size:1.4em}.gauge-container .metric-primary{font-weight:700}.gauge-container .metric-secondary{max-width:100%;overflow:hidden;font-size:.7em;opacity:.8;text-overflow:ellipsis;white-space:nowrap}", W = ue(he, { template: pe, styles: fe }), ge = W, be = { DisplayDuckWidget: W, Widget: ge };
+`, be = ".gauge-container{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;color:var(--color-primary, #fff);container-type:size;font-size:calc((var(--host-width) + var(--host-height)) / 15)}.gauge-container .gauge{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}.gauge-container .gauge svg{display:block;width:100%!important;height:100%!important;min-width:100%;min-height:100%;overflow:visible!important}.gauge-container .gauge .gauge-svg{transform:rotate(-90deg)}.gauge-container .gauge .gauge-track{fill:none;stroke:#fff3;stroke-width:8}.gauge-container .gauge .gauge-fill{fill:none;stroke:var(--color-primary, #fff);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .5s ease}.gauge-container .textblock-wrapper{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none}.gauge-container .textblock-wrapper .metric-content{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.15em;max-width:90%;font-size:1em;text-align:center;opacity:0}.gauge-container .textblock-wrapper.show-value .metric-content{opacity:1}.gauge-container .metric-icon{font-size:1.4em}.gauge-container .metric-primary{font-weight:700}.gauge-container .metric-secondary{max-width:100%;overflow:hidden;font-size:.7em;opacity:.8;text-overflow:ellipsis;white-space:nowrap}", W = fe(me, { template: ye, styles: be }), ve = W, xe = { DisplayDuckWidget: W, Widget: ve };
 export {
   W as DisplayDuckWidget,
-  ge as Widget,
-  be as default
+  ve as Widget,
+  xe as default
 };

@@ -4,8 +4,8 @@
     "development": "displayduck-compile-pack --pack-dir . --watch"
   },
   "devDependencies": {
-    "@displayduck/base": "^0.2.1",
-    "@displayduck/compiler": "^0.2.3",
+    "@displayduck/base": "^0.2.2",
+    "@displayduck/compiler": "^0.2.4",
     "@tauri-apps/api": "^2.11.1"
   },
   "main": "./dist/cpu.js"
